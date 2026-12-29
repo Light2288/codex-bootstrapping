@@ -104,11 +104,11 @@
 
 **Interfaces:** Consume the complete branch diff, approved artifacts, Task 1 verification, and Task 2's redacted live-install evidence. Produce the sequential review result, local commits, and final handoff.
 
-- [ ] **Prepare the review package.** Invoke `personal-workflows:code-review` exactly once in integrated mode at the selected execution base's final-review boundary. Provide the approved spec/plan, full diff and file list, Review Focus, exact commands/results, live-state evidence, and explicit runtime limitations. Use the immutable package and identity checks required by that skill.
-- [ ] **Run the required sequential reviewers.** Obtain `review-spec` PASS before dispatching `review-quality` against the same package. Use the named profiles loaded for this task and report their actual configuration; changing files does not hot-reload this conversation or justify claiming a different model ran. No generic whole-branch reviewer or independent review loop is added.
-- [ ] **Handle findings under the execution base's policy.** Verify findings before changing anything. Rerun only affected checks after corrections, updating the package as required; material specification or plan changes return to their approval gate. A missing reviewer or failed gate is reported as blocked rather than bypassed.
-- [ ] **Record and commit the delivery evidence.** Save actual verification, rollout, preservation, review outcomes, and limitations in this plan; mark completed steps accurately. Commit only intended repository paths on `chore/sol-6-2-migration` and retain the branch locally, without pushing or merging.
-- [ ] **Report the working result and stop.** State the model assignments and installed content verified, checks observed, backup availability, review outcome, current-task runtime limitation, and any unobserved provider inference. Explain that a new Codex task loads the revised defaults. Do not begin another increment.
+- [x] **Prepare the review package.** Invoke `personal-workflows:code-review` exactly once in integrated mode at the selected execution base's final-review boundary. Provide the approved spec/plan, full diff and file list, Review Focus, exact commands/results, live-state evidence, and explicit runtime limitations. Use the immutable package and identity checks required by that skill.
+- [x] **Run the required sequential reviewers.** Obtain `review-spec` PASS before dispatching `review-quality` against the same package. Use the named profiles loaded for this task and report their actual configuration; changing files does not hot-reload this conversation or justify claiming a different model ran. No generic whole-branch reviewer or independent review loop is added.
+- [x] **Handle findings under the execution base's policy.** Verify findings before changing anything. Rerun only affected checks after corrections, updating the package as required; material specification or plan changes return to their approval gate. A missing reviewer or failed gate is reported as blocked rather than bypassed.
+- [x] **Record and commit the delivery evidence.** Save actual verification, rollout, preservation, review outcomes, and limitations in this plan; mark completed steps accurately. Commit only intended repository paths on `chore/sol-6-2-migration` and retain the branch locally, without pushing or merging.
+- [x] **Report the working result and stop.** State the model assignments and installed content verified, checks observed, backup availability, review outcome, current-task runtime limitation, and any unobserved provider inference. Explain that a new Codex task loads the revised defaults. Do not begin another increment.
 
 ## Criterion Traceability
 
@@ -127,7 +127,7 @@ Self-review completed for criterion coverage, task routing metadata, unchanged i
 
 **Approval evidence:** The user approved this separately presented implementation plan with "approved", after specification approval. The approved execution method is native `executing-plans` in this checkout.
 
-**Current stage:** Stage 4 — implementation of this increment is authorized, including its scoped active-setup migration, verification, review, and local commits; pushing and merging remain unauthorized.
+**Current stage:** Stage 4 completed — repository and active-setup migration, verification, sequential integrated review, and local commits are complete. The branch is retained locally; no push or merge was performed.
 
 **Execution endpoint:** Complete the repository and active-setup migration, verification, integrated review, and local commits; report evidence and limitations, then stop without pushing, merging, or starting subsequent work.
 
@@ -142,3 +142,10 @@ Self-review completed for criterion coverage, task routing metadata, unchanged i
 - Task 2 preservation: private before/after comparison verified that the six routing targets changed only the expected model bytes; all seven target modes and all six backup preimages/modes were preserved. Luna, unrelated agent content, and the Superpowers tree were unchanged. No live transaction journal remains. Snapshots contain private data outside the repository; only this redacted result is recorded here.
 - Task 2 lifecycle: bootstrap `--check` exited 0 with the healthy report; repeat explicit model dry run listed no target updates; repeated profile install/check reported all `unchanged`. Verification reconfirmed exactly six new backups and matching live/installed content. An initial scratch no-op assertion matched the generic dry-run header; inspection and a target-line-specific correction resolved that verification-only issue without product changes.
 - Runtime evidence: after the model update, refreshed user instructions and the available named agent definitions report full `gpt-6.2-sol`/high and light `gpt-6-luna`/high. This establishes the available reviewer configuration, not a claim that this parent conversation changed model or that provider inference was tested.
+- Task 3 integrated gate: `review-spec` (`gpt-6-luna`/high) returned `SPEC REVIEW: PASS`; only then `review-quality` (`gpt-6.2-sol`/high) reviewed the unchanged package and returned `QUALITY REVIEW: PASS`, `Findings: NONE`. Both recomputed and matched every identity below. No product findings, fix pass, deferred minors, or extra whole-branch reviewer occurred.
+  - `GATE_RUN_ID`: `40284af0-a357-4c99-bc00-f2df7b91e3b0`
+  - `REVIEWED_STATE_ID`: `228646af-34b0-407b-add3-ff04184a2563`
+  - `PACKAGE_SHA256`: `6504b0167d03c89b330ced2a486f2bc20c45796bb6937c07fed60732b9867fbe`
+  - Reviewed code state: `7529285208bc3b3c73bbc9d92abeb3fb83edf699..14d2750df7aaf010d6ee06dd0a291b9c8ad6e88f`; the later closure commit records review results and checkbox/lifecycle metadata only.
+- Review disposition: both reviewers declined to judge provider inference success. Retain the approved configuration-only verification boundary and report inference as unobserved; provider incompatibility, if any, would be discovered on a subsequent request. No live credential or provider configuration was changed to test inference.
+- Delivery: keep `chore/sol-6-2-migration` in the existing checkout, with local commits only. The migration and review are complete; stop before another increment. New tasks use the migrated defaults; no parent model switch is claimed.

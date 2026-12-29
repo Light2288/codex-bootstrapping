@@ -73,7 +73,7 @@ fi
 provider_id="ibm_ica"
 display_name="IBM ICA"
 base_url="https://api.servicesessentials.ibm.com/v1"
-model="gpt-6.1-sol"
+model="gpt-6.2-sol"
 reasoning_effort="high"
 wire_api="responses"
 credential_env_var="IBM_ICA_CODEX_API_KEY"

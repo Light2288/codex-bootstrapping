@@ -190,7 +190,7 @@ class ProfileInstallerTest(unittest.TestCase):
             policy = policy[policy.index("- For new projects"):].strip()
             section = "## Delivery scope\n\n" + policy + "\n\n"
             expected = "prefix\n" + packaged.replace(
-                "- `full`: `gpt-6.1-sol`", "- `full`: `custom-full`"
+                "- `full`: `gpt-6.2-sol`", "- `full`: `custom-full`"
             ).replace("- `light`: `gpt-6-luna`", "- `light`: `custom-light`") + "suffix\n"
             original = expected.replace(section, "")
             guidance.write_text(original)
@@ -238,7 +238,7 @@ class ProfileInstallerTest(unittest.TestCase):
             guidance.write_text(original)
             packaged = (PLUGIN_ROOT / "profile/global-agents-block.md").read_text()
             expected = "user prefix\n" + packaged.replace(
-                "- `full`: `gpt-6.1-sol`", "- `full`: `custom-full`"
+                "- `full`: `gpt-6.2-sol`", "- `full`: `custom-full`"
             ).replace(
                 "- `light`: `gpt-6-luna`", "- `light`: `custom-light`"
             ) + "user suffix\n"
@@ -279,7 +279,7 @@ class ProfileInstallerTest(unittest.TestCase):
             )
             guidance.write_text(old)
             expected = "user prefix\n" + packaged.replace(
-                "- `full`: `gpt-6.1-sol`", "- `full`: `custom-full`"
+                "- `full`: `gpt-6.2-sol`", "- `full`: `custom-full`"
             ).replace(
                 "- `light`: `gpt-6-luna`", "- `light`: `custom-light`"
             ) + "user suffix\n"

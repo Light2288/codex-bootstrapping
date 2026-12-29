@@ -271,7 +271,7 @@ class ModelRoutingContractTest(unittest.TestCase):
             defaults,
             {
                 "review-spec": "gpt-6-luna",
-                "review-quality": "gpt-6.1-sol",
+                "review-quality": "gpt-6.2-sol",
             },
         )
         custom_models = {"light": "supported-light", "full": "supported-full"}

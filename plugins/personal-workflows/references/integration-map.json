@@ -35,7 +35,7 @@
   },
   "model_routing": {
     "managed_models": {
-      "full": "gpt-6.1-sol",
+      "full": "gpt-6.2-sol",
       "light": "gpt-6-luna"
     },
     "tiers": {

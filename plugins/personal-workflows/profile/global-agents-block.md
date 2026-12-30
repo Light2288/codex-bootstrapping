@@ -9,7 +9,7 @@
 
 These owned values are the runtime model roles used by `spec-implement`:
 
-- `full`: `gpt-6.1-sol`
+- `full`: `gpt-6.2-sol`
 - `light`: `gpt-6-luna`
 
 Only the marked personal-workflows block may manage these values. A light

@@ -9,6 +9,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -37,10 +38,10 @@ class ProviderConfigTest(unittest.TestCase):
     """The tests name configuration errors that must be caught before writes."""
 
     managed_agent_models = {
-        "doc-analyst.toml": "gpt-6.1-sol",
-        "document-worker.toml": "gpt-6.1-sol",
-        "review-audit.toml": "gpt-6.1-sol",
-        "review-quality.toml": "gpt-6.1-sol",
+        "doc-analyst.toml": "gpt-6.2-sol",
+        "document-worker.toml": "gpt-6.2-sol",
+        "review-audit.toml": "gpt-6.2-sol",
+        "review-quality.toml": "gpt-6.2-sol",
         "review-spec.toml": "gpt-6-luna",
     }
 
@@ -96,7 +97,7 @@ class ProviderConfigTest(unittest.TestCase):
 
         self.assertEqual(
             rendered,
-            'model = "gpt-6.1-sol"\n'
+            'model = "gpt-6.2-sol"\n'
             'model_reasoning_effort = "high"\n'
             'model_provider = "ibm_ica"\n'
             "\n"
@@ -129,7 +130,7 @@ class ProviderConfigTest(unittest.TestCase):
         self.assertIn("# Keep this comment\n", rendered)
         self.assertIn('approval_policy = "on-request"\n', rendered)
         self.assertIn("[mcp_servers.keep]\ncommand = \"keep-me\"\n", rendered)
-        self.assertIn('model = "gpt-6.1-sol" # selected model\n', rendered)
+        self.assertIn('model = "gpt-6.2-sol" # selected model\n', rendered)
         self.assertEqual(rendered.count("[model_providers.ibm_ica]"), 1)
 
     def test_merge_preserves_root_and_table_lookalikes_in_multiline_basic_strings(self):
@@ -147,7 +148,7 @@ class ProviderConfigTest(unittest.TestCase):
         rendered = merge_config(existing, DEFAULT_SETTINGS)
 
         self.assertIn(multiline_value, rendered)
-        self.assertIn('model = "gpt-6.1-sol"\n', rendered)
+        self.assertIn('model = "gpt-6.2-sol"\n', rendered)
         self.assertIn('[mcp_servers.keep]\ncommand = "keep"\n', rendered)
         self.assertEqual(rendered.count("[model_providers.ibm_ica]"), 2)
 
@@ -178,7 +179,7 @@ class ProviderConfigTest(unittest.TestCase):
 
         rendered = merge_config(existing, DEFAULT_SETTINGS)
 
-        self.assertIn('"model" = "gpt-6.1-sol"\n', rendered)
+        self.assertIn('"model" = "gpt-6.2-sol"\n', rendered)
         self.assertIn("'model_reasoning_effort' = \"high\"\n", rendered)
         self.assertIn('"model_provider" = "ibm_ica"\n', rendered)
         self.assertNotIn('\nmodel = ', rendered)
@@ -378,9 +379,9 @@ class ProviderConfigTest(unittest.TestCase):
             target = Path(directory) / "config.toml"
             target.write_text("old = true\n", encoding="utf-8")
 
-            backup = atomic_write_config(target, 'model = "gpt-6.1-sol"\n')
+            backup = atomic_write_config(target, 'model = "gpt-6.2-sol"\n')
 
-            self.assertEqual(target.read_text(encoding="utf-8"), 'model = "gpt-6.1-sol"\n')
+            self.assertEqual(target.read_text(encoding="utf-8"), 'model = "gpt-6.2-sol"\n')
             self.assertIsNotNone(backup)
             self.assertEqual(backup.read_text(encoding="utf-8"), "old = true\n")
 
@@ -708,12 +709,12 @@ class ProviderConfigTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
             self.assertFalse(helper_log.exists())
             config = (codex_home / "config.toml").read_text(encoding="utf-8")
-            self.assertIn('model = "gpt-6.1-sol"\n', config)
+            self.assertIn('model = "gpt-6.2-sol"\n', config)
             self.assertIn('base_url = "https://provider.example/v1"\n', config)
             guidance = (codex_home / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("unmanaged prefix\n", guidance)
             self.assertIn("unmanaged suffix\n", guidance)
-            self.assertIn("- `full`: `gpt-6.1-sol`\n", guidance)
+            self.assertIn("- `full`: `gpt-6.2-sol`\n", guidance)
             self.assertIn("- `light`: `gpt-6-luna`\n", guidance)
             for filename, expected_model in self.managed_agent_models.items():
                 with self.subTest(filename=filename):
@@ -731,6 +732,71 @@ class ProviderConfigTest(unittest.TestCase):
                     encoding="utf-8"
                 ),
                 "cache sentinel\n",
+            )
+
+    def test_models_only_cli_migrates_sol_6_1_to_sol_6_2_with_default_roles(self):
+        """CLI defaults must migrate an installed profile without touching its light role."""
+        with tempfile.TemporaryDirectory() as directory:
+            codex_home = self.create_managed_codex_home(Path(directory))
+            config_path = codex_home / "config.toml"
+            config_path.write_text(
+                config_path.read_text().replace("old-full", "gpt-6.1-sol")
+            )
+            guidance_path = codex_home / "AGENTS.md"
+            guidance_path.write_text(
+                guidance_path.read_text()
+                .replace("old-full", "gpt-6.1-sol")
+                .replace("old-light", "gpt-6-luna")
+            )
+            targets = [config_path, guidance_path]
+            for filename in self.managed_agent_models:
+                path = codex_home / "agents" / filename
+                old_model = "gpt-6-luna" if filename == "review-spec.toml" else "gpt-6.1-sol"
+                path.write_text(path.read_text().replace("old-model", old_model))
+                targets.append(path)
+            for index, path in enumerate(targets):
+                path.chmod(0o600 if index % 2 else 0o640)
+            before = self.tree_contents(codex_home)
+            modes_before = {path: path.stat().st_mode & 0o777 for path in targets}
+            arguments = [
+                sys.executable, str(SCRIPT), "--config", str(config_path), "--models-only"
+            ]
+
+            result = subprocess.run(arguments, capture_output=True, text=True)
+
+            self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+            config_after = tomllib.loads(config_path.read_text())
+            self.assertEqual(config_after["model"], "gpt-6.2-sol")
+            guidance_after = guidance_path.read_text()
+            self.assertIn("- `full`: `gpt-6.2-sol`", guidance_after)
+            self.assertIn("- `light`: `gpt-6-luna`", guidance_after)
+            light_relative = Path("agents/review-spec.toml")
+            self.assertEqual((codex_home / light_relative).read_bytes(), before[light_relative])
+            for path in targets:
+                relative = path.relative_to(codex_home)
+                self.assertEqual(
+                    path.read_bytes(),
+                    before[relative].replace(b"gpt-6.1-sol", b"gpt-6.2-sol"),
+                )
+                self.assertEqual(path.stat().st_mode & 0o777, modes_before[path])
+                if relative != light_relative:
+                    backups = list(path.parent.glob(path.name + ".backup.*"))
+                    self.assertEqual(len(backups), 1)
+                    self.assertEqual(backups[0].read_bytes(), before[relative])
+            new_backups = list(codex_home.rglob("*.backup.*"))
+            self.assertEqual(len(new_backups), 6)
+            self.assertFalse(list((codex_home / "agents").glob("review-spec.toml.backup.*")))
+            sentinel = Path("plugins/cache/sentinel/untouched.txt")
+            self.assertEqual((codex_home / sentinel).read_bytes(), before[sentinel])
+            first_tree = self.tree_contents(codex_home)
+
+            second = subprocess.run(arguments, capture_output=True, text=True)
+
+            self.assertEqual(second.returncode, 0, (second.stdout, second.stderr))
+            self.assertIn("managed model routing is already current", second.stdout)
+            self.assertEqual(self.tree_contents(codex_home), first_tree)
+            self.assertEqual(
+                {path: path.stat().st_mode & 0o777 for path in targets}, modes_before
             )
 
     def test_focused_modes_are_mutually_exclusive_before_any_mutation(self):
@@ -868,7 +934,7 @@ class ProviderConfigTest(unittest.TestCase):
             self.assertEqual(update.returncode, 0, (update.stdout, update.stderr))
 
             expected_guidance = original_guidance.replace(
-                "- `full`: `gpt-6.1-sol`", "- `full`: `supported-full`"
+                "- `full`: `gpt-6.2-sol`", "- `full`: `supported-full`"
             ).replace(
                 "- `light`: `gpt-6-luna`", "- `light`: `supported-light`"
             )
@@ -1004,7 +1070,7 @@ class ProviderConfigTest(unittest.TestCase):
                 with self.assertRaises(OSError):
                     provider_config.apply_model_routing_update(
                         codex_home,
-                        "gpt-6.1-sol",
+                        "gpt-6.2-sol",
                         "gpt-6-luna",
                     )
 
@@ -1042,7 +1108,7 @@ class ProviderConfigTest(unittest.TestCase):
                 with self.assertRaises((ValidationError, OSError)):
                     provider_config.apply_model_routing_update(
                         codex_home,
-                        "gpt-6.1-sol",
+                        "gpt-6.2-sol",
                         "gpt-6-luna",
                     )
 
@@ -1077,7 +1143,7 @@ class ProviderConfigTest(unittest.TestCase):
                 with self.assertRaises((ValidationError, OSError)):
                     provider_config.apply_model_routing_update(
                         codex_home,
-                        "gpt-6.1-sol",
+                        "gpt-6.2-sol",
                         "gpt-6-luna",
                     )
 
@@ -1110,7 +1176,7 @@ class ProviderConfigTest(unittest.TestCase):
                 with self.assertRaises(OSError):
                     provider_config.apply_model_routing_update(
                         codex_home,
-                        "gpt-6.1-sol",
+                        "gpt-6.2-sol",
                         "gpt-6-luna",
                     )
 
@@ -1620,7 +1686,7 @@ provider_config.apply_model_routing_update(home, "recovered-full", "recovered-li
 
             backups = provider_config.apply_model_routing_update(
                 codex_home,
-                "gpt-6.1-sol",
+                "gpt-6.2-sol",
                 "gpt-6-luna",
             )
 
@@ -1643,7 +1709,7 @@ provider_config.apply_model_routing_update(home, "recovered-full", "recovered-li
             with self.assertRaises(ValidationError):
                 provider_config.plan_model_routing_update(
                     codex_home,
-                    "gpt-6.1-sol",
+                    "gpt-6.2-sol",
                     "gpt-6-luna",
                 )
 
@@ -1671,7 +1737,7 @@ provider_config.apply_model_routing_update(home, "recovered-full", "recovered-li
                 with self.assertRaisesRegex(ValidationError, "Python 3.11"):
                     provider_config.apply_model_routing_update(
                         codex_home,
-                        "gpt-6.1-sol",
+                        "gpt-6.2-sol",
                         "gpt-6-luna",
                     )
 
@@ -1707,7 +1773,7 @@ provider_config.apply_model_routing_update(home, "recovered-full", "recovered-li
                 with self.assertRaisesRegex(ValidationError, "changed"):
                     provider_config.apply_model_routing_update(
                         codex_home,
-                        "gpt-6.1-sol",
+                        "gpt-6.2-sol",
                         "gpt-6-luna",
                     )
 
@@ -1758,7 +1824,7 @@ provider_config.apply_model_routing_update(home, "recovered-full", "recovered-li
                 with self.assertRaises((ValidationError, OSError)):
                     provider_config.apply_model_routing_update(
                         codex_home,
-                        "gpt-6.1-sol",
+                        "gpt-6.2-sol",
                         "gpt-6-luna",
                     )
 

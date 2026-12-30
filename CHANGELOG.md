@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Move provider and managed full-model defaults to Sol 6.2 (`gpt-6.2-sol`).
+  Keep Luna routing and custom overrides; existing installations adopt the
+  new assignments through the backed-up models-only update.
+
 - Distribute delivery-scope guidance that separates release direction from the
   next coherent working increment, preserves autonomous execution inside its
   approved boundary, and stops after verification, review, and reporting.

@@ -158,7 +158,7 @@ configured marketplace before using these workflows.
 
 `spec-plan` records an execution tier and managed implementation-model role.
 `spec-implement` uses `gpt-6-luna` only for eligible light subagent work and
-uses `gpt-6.1-sol` for full or escalated subagent work by default.
+uses `gpt-6.2-sol` for full or escalated subagent work by default.
 `$implement-lite` is a thin light-route request; it cannot bypass eligibility
 or escalation. Inline execution cannot change the current parent model. The
 final review uses the configurable light role for specification adherence and
